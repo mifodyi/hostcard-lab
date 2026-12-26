@@ -1,0 +1,18 @@
+services:
+{% for port in host_ports %}
+  web{{ loop.index }}:
+    image: {{ image | to_json }}
+    hostname: web{{ loop.index }}
+    environment:
+      AUTHOR: {{ author | to_json }}
+    ports:
+      - "127.0.0.1:{{ port }}:8080"
+    restart: unless-stopped
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+{% endfor %}

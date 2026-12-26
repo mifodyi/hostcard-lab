@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hostcard-traefik-metrics
+  namespace: kube-system
+  labels: {monitor: hostcard-traefik}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: traefik
+  ports:
+    - {name: metrics, port: 9100, targetPort: metrics}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hostcard-traffic
+  namespace: obs
+  labels: {release: obs}
+spec:
+  namespaceSelector:
+    matchNames: [kube-system]
+  selector:
+    matchLabels: {monitor: hostcard-traefik}
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 5s
+      honorLabels: true
+      metricRelabelings:
+        - action: keep
+          sourceLabels: [__name__, service]
+          regex: 'traefik_service_(requests_total|request_duration_seconds_bucket);card-hostcard-(80|http)@kubernetes'
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: hostcard-health
+  namespace: obs
+  labels: {release: obs}
+spec:
+  interval: 15s
+  scrapeTimeout: 5s
+  module: http_2xx
+  prober:
+    url: 127.0.0.1:9115
+  targets:
+    staticConfig:
+      static:
+        - http://hostcard.card.svc.cluster.local/health
+      labels:
+        check: hostcard-health

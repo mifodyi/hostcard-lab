@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hostcard
+  namespace: obs
+  labels: {release: obs}
+spec:
+  groups:
+    - name: hostcard.availability
+      rules:
+        - alert: HostcardTargetDown
+          expr: |
+            (min by (check) (probe_success{check="hostcard-health"}) == 0)
+            or (min by (check) (up{check="hostcard-health"}) == 0)
+            or absent(probe_success{check="hostcard-health"})
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "Hostcard /health unavailable or HTTP probe missing"
+        - alert: HostcardNotReady
+          expr: |
+            kube_deployment_status_replicas_ready{namespace="card",deployment="hostcard"}
+              < on(namespace, deployment)
+            kube_deployment_spec_replicas{namespace="card",deployment="hostcard"}
+            or absent(kube_deployment_status_replicas_ready{namespace="card",deployment="hostcard"})
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "Hostcard has too few ready pods or readiness metrics are missing"

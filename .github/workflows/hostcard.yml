@@ -1,0 +1,45 @@
+name: Hostcard CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: hostcard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: mishamu/hostcard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified Helm and kind
+        run: bash 04-cicd-observability/ci-tools.sh
+      - name: Validate Helm, build once and test HTTP
+        run: bash 04-cicd-observability/ci.sh
+      - name: Deploy to a disposable Kubernetes cluster
+        run: bash 04-cicd-observability/kind-test.sh
+      - name: Log in to Docker Hub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish tested image by commit and latest
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          docker tag hostcard:ci "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker tag hostcard:ci "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          echo "Published $IMAGE:$GITHUB_SHA and $IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"

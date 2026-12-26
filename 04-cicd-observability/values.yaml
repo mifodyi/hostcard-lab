@@ -1,0 +1,93 @@
+# A single-node lab. Keep only the collectors needed by Hostcard.
+defaultRules: {create: false}
+alertmanager: {enabled: false}
+nodeExporter: {enabled: false}
+coreDns: {enabled: false}
+kubeApiServer: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
+kubeScheduler: {enabled: false}
+kubelet:
+  serviceMonitor:
+    kubelet: false
+    probes: false
+    cAdvisor: false
+    resource: true
+    resourcePath: /metrics/resource
+    interval: 15s
+    honorLabels: true
+kubeStateMetrics: {enabled: true}
+kube-state-metrics:
+  collectors: [deployments, pods]
+  namespaces: card
+  metricAllowlist:
+    - kube_deployment_spec_replicas
+    - kube_deployment_status_replicas_ready
+    - kube_pod_container_resource_limits
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+prometheusOperator:
+  livenessProbe:
+    timeoutSeconds: 5
+  readinessProbe:
+    timeoutSeconds: 5
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+grafana:
+  # This lab uses only built-in panels and the Prometheus datasource.
+  grafana.ini:
+    plugins:
+      preinstall_disabled: true
+    analytics:
+      check_for_updates: false
+      check_for_plugin_updates: false
+  # Avoid two Grafana instances competing for RAM during the upgrade.
+  deploymentStrategy:
+    type: Recreate
+  startupProbe:
+    httpGet: {path: /api/health, port: grafana}
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 42
+  readinessProbe:
+    timeoutSeconds: 5
+  defaultDashboardsEnabled: false
+  sidecar:
+    dashboards:
+      searchNamespace: obs
+    datasources:
+      uid: prometheus
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 384Mi}
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    retentionSize: 400MB
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    serviceMonitorSelector:
+      matchLabels: {release: obs}
+    probeSelector:
+      matchLabels: {release: obs}
+    ruleSelector:
+      matchLabels: {release: obs}
+    resources:
+      requests: {cpu: 80m, memory: 192Mi}
+      limits: {memory: 640Mi}
+    containers:
+      - name: blackbox
+        image: quay.io/prometheus/blackbox-exporter:v0.30.0
+        args:
+          - --config.file=/etc/blackbox_exporter/config.yml
+          - --web.listen-address=127.0.0.1:9115
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: ["ALL"]}
+        resources:
+          requests: {cpu: 5m, memory: 16Mi}
+          limits: {memory: 96Mi}

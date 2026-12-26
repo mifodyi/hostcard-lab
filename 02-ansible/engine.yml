@@ -1,0 +1,37 @@
+---
+- name: Prepare Docker host
+  hosts: lab
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install Docker Engine, Compose v2 and Buildx from Ubuntu
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+          - docker-buildx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        fail_on_autoremove: true
+
+    - name: Enable Docker at boot and start it now
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Verify that the Docker daemon responds
+      ansible.builtin.command: docker version
+      changed_when: false
+
+    - name: Verify Compose major version 2
+      ansible.builtin.command: docker compose version --short
+      register: compose_ver
+      changed_when: false
+      failed_when: compose_ver.rc != 0 or not (compose_ver.stdout is match('^v?2[.]'))
+
+    - name: Verify the Buildx plugin
+      ansible.builtin.command: docker buildx version
+      changed_when: false

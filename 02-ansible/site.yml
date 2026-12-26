@@ -1,0 +1,96 @@
+---
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: engine.yml
+
+- name: Deploy Hostcard and configure the Nginx load balancer
+  hosts: lab
+  become: true
+  gather_facts: true
+  vars_files:
+    - ../lab.yaml
+  vars:
+    host_ports: [8081, 8082, 8083]
+  tasks:
+    - name: Create the Compose project directory
+      ansible.builtin.file:
+        path: /opt/hostcard
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Validate and install the Compose configuration
+      ansible.builtin.template:
+        src: compose.yaml.j2
+        dest: /opt/hostcard/compose.yaml
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/bin/docker compose -p hostcard -f %s config --quiet
+
+    - name: Start all three replicas and wait for health checks
+      community.docker.docker_compose_v2:
+        project_src: /opt/hostcard
+        project_name: hostcard
+        state: present
+        pull: missing
+        wait: true
+        wait_timeout: 120
+
+    - name: Verify the three loopback endpoints
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ item }}/health"
+        status_code: 200
+        use_proxy: false
+        timeout: 4
+      loop: "{{ host_ports }}"
+
+    - name: Install Nginx on Ubuntu
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        fail_on_autoremove: true
+
+    - name: Install the Hostcard virtual host
+      ansible.builtin.template:
+        src: hostcard.conf.j2
+        dest: /etc/nginx/conf.d/hostcard.conf
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+      notify: Reload Nginx
+
+    - name: Verify the full Nginx configuration before reload
+      ansible.builtin.command: /usr/sbin/nginx -t
+      changed_when: false
+
+    - name: Enable Nginx and ensure it is running
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Apply pending changes before testing the proxy
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify HTTP through Nginx
+      ansible.builtin.uri:
+        url: http://127.0.0.1/health
+        use_proxy: false
+        status_code: 200
+        timeout: 4
+      register: proxy_health
+      until: proxy_health.status == 200
+      retries: 5
+      delay: 1
+
+    - name: Print the VM address
+      ansible.builtin.debug:
+        msg: "http://{{ ansible_facts['default_ipv4']['address'] }}/"
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded
