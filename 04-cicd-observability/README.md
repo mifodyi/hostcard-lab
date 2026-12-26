@@ -40,3 +40,22 @@ sudo k3s kubectl -n obs port-forward --address 127.0.0.1 svc/obs-grafana 3000:80
 После успешной публикации команда `python3 04-cicd-observability/evidence.py` добавляет ниже фактический журнал шагов текущего коммита из [GitHub Actions API](https://docs.github.com/en/rest/actions/workflow-jobs).
 
 <!-- github-job-log -->
+## Журнал GitHub Actions
+
+[Запуск 52001293065, попытка 1](https://github.com/mifodyi/hostcard-lab/actions/runs/52001293065/job/160781912437)
+
+Коммит `fff8e59d869286ba0136e7b77ac43e266eb46e60`, событие `push`.
+
+```text
+UTC                  Result    Step
+2026-12-26T20:03:52Z success   Set up job
+2026-12-26T20:03:53Z success   Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-26T20:03:54Z success   Install verified Helm and kind
+2026-12-26T20:04:05Z success   Validate Helm, build once and test HTTP
+2026-12-26T20:05:04Z success   Deploy to a disposable Kubernetes cluster
+2026-12-26T20:05:05Z success   Log in to Docker Hub
+2026-12-26T20:05:11Z success   Publish tested image by commit and latest
+2026-12-26T20:05:11Z success   Post Log in to Docker Hub
+2026-12-26T20:05:11Z success   Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-26T20:05:11Z success   Complete job
+```
