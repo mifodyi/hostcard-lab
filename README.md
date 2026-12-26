@@ -6,8 +6,18 @@
 |---|---|
 | [01-application](01-application/README.md) | Исходный код, Dockerfile, сборка, запуск и публикация |
 | [02-ansible](02-ansible/README.md) | Установка Docker, запуск через Compose, настройка Nginx, проверка распределения запросов |
+| [03-kubernetes](03-kubernetes/README.md) | K3s, Helm, три реплики, ConfigMap, пробы и Ingress через Traefik |
+| [04-cicd-observability](04-cicd-observability/README.md) | GitHub Actions, тестовый деплой в kind, Prometheus, Grafana и два правила оповещения |
 
 Образ на [Docker Hub](https://hub.docker.com/r/mishamu/hostcard/tags) — `mishamu/hostcard:lab-1`. Имя образа и значение `AUTHOR` для стенда задаются в [lab.yaml](lab.yaml).
+
+## Как проверить стенд
+
+На одной VM работают два варианта развёртывания. Для Docker Compose откройте `http://<IP-VM>/` через Nginx. Для Kubernetes используйте `http://<IP-VM>:30080/` через Traefik. Для проверки приложения запросите путь `/health` на каждом порту. Ожидается HTTP 200.
+
+На чистой Ubuntu начните с [подготовки Docker и запуска через Ansible](02-ansible/README.md#подготовка). Для проверки уже опубликованного образа собственная учётная запись Docker Hub не требуется. [K3s](03-kubernetes/README.md) можно развернуть отдельно. [Мониторинг](04-cicd-observability/README.md) устанавливается после K3s.
+
+[GitHub Actions](https://github.com/mifodyi/hostcard-lab/actions/workflows/hostcard.yml) проверяет новую сборку во временном кластере kind. При публикации появляются теги `latest` и полный SHA коммита. Образ на VM изменяется при обновлении `lab.yaml` и повторном развёртывании.
 
 ## Как я выполнял задание
 

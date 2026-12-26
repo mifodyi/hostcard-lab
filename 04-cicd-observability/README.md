@@ -6,11 +6,21 @@
 
 ## Локальная проверка
 
-Из корня проекта на VM после задачи 3 можно выполнить следующие команды.
+Для локальной сборки и HTTP-теста через `ci.sh` нужны Docker Engine, curl, Python 3 и Helm. Docker можно установить по [инструкции из задачи 2](../02-ansible/README.md#подготовка). Скрипт [задачи 3](../03-kubernetes/README.md) скачивает Helm. Запускайте команды из корня репозитория.
 
 ```bash
 bash 04-cicd-observability/ci.sh
+```
+
+Для установки мониторинга нужен работающий K3s из задачи 3. Скрипт развёртывания сам вызывает `check.py` в конце.
+
+```bash
 bash 04-cicd-observability/deploy.sh
+```
+
+На уже развёрнутом стенде можно отдельно проверить шесть панелей, два правила и три реплики. Повторная установка не требуется.
+
+```bash
 python3 04-cicd-observability/check.py
 ```
 
@@ -36,6 +46,8 @@ sudo k3s kubectl -n obs port-forward --address 127.0.0.1 svc/obs-grafana 3000:80
 ```
 
 Дашборд расположен по [локальному адресу](http://127.0.0.1:3000/d/hostcard-overview). Из Windows для доступа к этому адресу нужен локальный SSH-туннель на порт 3000 VM.
+
+Для коммита [`5fd1b94`](https://github.com/mifodyi/hostcard-lab/commit/5fd1b94d9e07a2ab3aaad9ca7a8fce794fd2b5bf) успешно прошли [все десять шагов запуска №2](https://github.com/mifodyi/hostcard-lab/actions/runs/52006997487/job/160800185126).
 
 После успешной публикации команда `python3 04-cicd-observability/evidence.py` добавляет ниже фактический журнал шагов текущего коммита из [GitHub Actions API](https://docs.github.com/en/rest/actions/workflow-jobs).
 

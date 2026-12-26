@@ -22,7 +22,4 @@ if [[ "$page" != *"Hostname: hostcard-"* || "$page" != *"Author: $escaped<"* ]];
     echo "STOP: unexpected application response"
     exit 1
 fi
-if [ -f "$(dirname "$0")/../02-ansible/check.sh" ]; then
-    bash "$(dirname "$0")/../02-ansible/check.sh"
-fi
 echo "OK: Kubernetes 3/3 -> $url/"
