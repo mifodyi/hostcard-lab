@@ -47,27 +47,25 @@ sudo k3s kubectl -n obs port-forward --address 127.0.0.1 svc/obs-grafana 3000:80
 
 Дашборд расположен по [локальному адресу](http://127.0.0.1:3000/d/hostcard-overview). Из Windows для доступа к этому адресу нужен локальный SSH-туннель на порт 3000 VM.
 
-Для коммита [`5fd1b94`](https://github.com/mifodyi/hostcard-lab/commit/5fd1b94d9e07a2ab3aaad9ca7a8fce794fd2b5bf) успешно прошли [все десять шагов запуска №2](https://github.com/mifodyi/hostcard-lab/actions/runs/52006997487/job/160800185126).
-
 После успешной публикации команда `python3 04-cicd-observability/evidence.py` добавляет ниже фактический журнал шагов текущего коммита из [GitHub Actions API](https://docs.github.com/en/rest/actions/workflow-jobs).
 
 <!-- github-job-log -->
 ## Журнал GitHub Actions
 
-[Запуск 52001293065, попытка 1](https://github.com/mifodyi/hostcard-lab/actions/runs/52001293065/job/160781912437)
+[Запуск №5, попытка 1](https://github.com/mifodyi/hostcard-lab/actions/runs/52099312454/job/161096236511)
 
-Коммит `fff8e59d869286ba0136e7b77ac43e266eb46e60`, событие `push`.
+Коммит `aeb6853d5e7fd9afc86295b1bd5f6e667f20bf28`, событие `push`.
 
 ```text
 UTC                  Result    Step
-2026-12-26T20:03:52Z success   Set up job
-2026-12-26T20:03:53Z success   Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-2026-12-26T20:03:54Z success   Install verified Helm and kind
-2026-12-26T20:04:05Z success   Validate Helm, build once and test HTTP
-2026-12-26T20:05:04Z success   Deploy to a disposable Kubernetes cluster
-2026-12-26T20:05:05Z success   Log in to Docker Hub
-2026-12-26T20:05:11Z success   Publish tested image by commit and latest
-2026-12-26T20:05:11Z success   Post Log in to Docker Hub
-2026-12-26T20:05:11Z success   Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-2026-12-26T20:05:11Z success   Complete job
+2026-12-27T11:07:34Z success   Set up job
+2026-12-27T11:07:36Z success   Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-27T11:07:37Z success   Install verified Helm and kind
+2026-12-27T11:07:47Z success   Validate Helm, build once and test HTTP
+2026-12-27T11:08:39Z success   Deploy to a disposable Kubernetes cluster
+2026-12-27T11:08:39Z success   Log in to Docker Hub
+2026-12-27T11:08:45Z success   Publish tested image by commit and latest
+2026-12-27T11:08:45Z success   Post Log in to Docker Hub
+2026-12-27T11:08:45Z success   Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-27T11:08:45Z success   Complete job
 ```
